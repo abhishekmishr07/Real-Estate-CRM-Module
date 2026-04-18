@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leads – EstateCRM</title>
+  <meta name="description" content="Manage and track real estate leads with AI-powered scoring">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div>
+        <h1 class="page-title">Lead Management</h1>
+        <div class="breadcrumb">Track, score and convert your prospects</div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="window.location.reload()"><i class="fa-solid fa-rotate-right"></i></button>
+      </div>
+    </header>
+
+    <main class="page-body">
+
+      <!-- Table -->
+      <div class="table-wrapper">
+        <div class="table-toolbar">
+          <div class="table-search">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" id="search-leads" placeholder="Search by name, email, phone…">
+          </div>
+          <div class="table-filters">
+            <select class="filter-select" id="filter-status">
+              <option value="">All Statuses</option>
+              <option>New</option><option>Contacted</option><option>Qualified</option><option>Closed</option><option>Lost</option>
+            </select>
+            <select class="filter-select" id="filter-source">
+              <option value="">All Sources</option>
+              <option>manual</option><option>website</option><option>referral</option><option>social</option><option>api</option><option>other</option>
+            </select>
+          </div>
+          <div class="table-actions">
+            <button class="btn btn-primary" id="btn-add-lead">
+              <i class="fa-solid fa-plus"></i> Add Lead
+            </button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Lead</th><th>Phone</th><th>Status</th><th>Budget</th>
+                <th>AI Score</th><th>Agent</th><th>Follow-Up</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="leads-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination" id="leads-pagination"></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Add/Edit Lead Modal -->
+<div class="modal-overlay" id="lead-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="lead-modal-title">Add New Lead</h2>
+      <button class="modal-close" onclick="Modal.close('lead-modal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="lead-form">
+      <input type="hidden" id="lead-id">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input type="text" id="lead-name" class="form-control" placeholder="Rohit Verma" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone *</label>
+            <input type="tel" id="lead-phone" class="form-control" placeholder="9876543210" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" id="lead-email" class="form-control" placeholder="rohit@email.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Budget (₹)</label>
+            <input type="number" id="lead-budget" class="form-control" placeholder="5000000" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select id="lead-status" class="form-control">
+              <option>New</option><option>Contacted</option><option>Qualified</option><option>Closed</option><option>Lost</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Source</label>
+            <select id="lead-source" class="form-control">
+              <option>manual</option><option>website</option><option>referral</option><option>social</option><option>api</option><option>other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Property Preference</label>
+            <select id="lead-ptype" class="form-control">
+              <option value="any">Any</option>
+              <option value="apartment">Apartment</option><option value="villa">Villa</option>
+              <option value="plot">Plot</option><option value="commercial">Commercial</option><option value="penthouse">Penthouse</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Preferred Location</label>
+            <input type="text" id="lead-location" class="form-control" placeholder="Mumbai, Pune…">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Assign Agent</label>
+            <select id="lead-agent" class="form-control agent-select">
+              <option value="">Unassigned</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Follow-Up Date</label>
+            <input type="date" id="lead-followup" class="form-control">
+          </div>
+          <div class="form-group col-span-2">
+            <label class="form-label">Notes</label>
+            <textarea id="lead-notes" class="form-control" placeholder="Additional notes about this lead…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="Modal.close('lead-modal')">Cancel</button>
+        <button type="submit" id="save-lead-btn" class="btn btn-primary">
+          <i class="fa-solid fa-floppy-disk"></i> Save Lead
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Chatbot -->
+<button id="chatbot-toggle" title="AI Assistant">🤖</button>
+<div class="chatbot-panel" id="chatbot-panel">
+  <div class="chatbot-header">
+    <div><h3>🤖 AI Assistant</h3><span>Real Estate Expert</span></div>
+    <button class="chatbot-close" id="chatbot-close"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="chatbot-msgs" id="chat-msgs"></div>
+  <div class="chatbot-input">
+    <input type="text" id="chat-input" placeholder="Ask about lead scoring…">
+    <button id="chat-send"><i class="fa-solid fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Properties – EstateCRM</title>
+  <meta name="description" content="Browse, add, and manage property listings with advanced filtering">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div>
+        <h1 class="page-title">Property Listings</h1>
+        <div class="breadcrumb" id="prop-count">Loading…</div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="view-grid" title="Grid View" style="color:var(--accent)">
+          <i class="fa-solid fa-grip"></i>
+        </button>
+        <button class="icon-btn" id="view-list" title="List View">
+          <i class="fa-solid fa-list"></i>
+        </button>
+        <button class="icon-btn" onclick="window.location.reload()"><i class="fa-solid fa-rotate-right"></i></button>
+      </div>
+    </header>
+
+    <main class="page-body">
+
+      <!-- Toolbar -->
+      <div class="table-toolbar" style="margin-bottom:20px;background:var(--bg-card);border:1px solid var(--glass-border);border-radius:var(--radius-lg);padding:14px 20px">
+        <div class="table-search">
+          <i class="fa-solid fa-search"></i>
+          <input type="text" id="search-props" placeholder="Search properties…">
+        </div>
+        <div class="table-filters">
+          <select class="filter-select" id="filter-prop-status">
+            <option value="">All Statuses</option>
+            <option>Available</option><option>Sold</option><option>Rented</option><option value="Under Negotiation">Under Negotiation</option>
+          </select>
+          <select class="filter-select" id="filter-prop-type">
+            <option value="">All Types</option>
+            <option>apartment</option><option>villa</option><option>plot</option><option>commercial</option><option>penthouse</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" id="btn-add-property">
+          <i class="fa-solid fa-plus"></i> Add Property
+        </button>
+      </div>
+
+      <!-- Property Grid -->
+      <div class="property-grid" id="properties-container">
+        <div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--text-muted)">
+          <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination" id="props-pagination" style="margin-top:20px"></div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Add/Edit Property Modal -->
+<div class="modal-overlay" id="prop-modal">
+  <div class="modal" style="max-width:720px">
+    <div class="modal-header">
+      <h2 class="modal-title" id="prop-modal-title">Add New Property</h2>
+      <button class="modal-close" onclick="Modal.close('prop-modal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="prop-form">
+      <input type="hidden" id="prop-id">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group col-span-2">
+            <label class="form-label">Property Title *</label>
+            <input type="text" id="prop-title" class="form-control" placeholder="Skyline Penthouse" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Type *</label>
+            <select id="prop-type" class="form-control" required>
+              <option value="">Select Type</option>
+              <option value="apartment">Apartment</option><option value="villa">Villa</option>
+              <option value="plot">Plot</option><option value="commercial">Commercial</option><option value="penthouse">Penthouse</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select id="prop-status" class="form-control">
+              <option>Available</option><option>Sold</option><option>Rented</option><option value="Under Negotiation">Under Negotiation</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Address *</label>
+            <input type="text" id="prop-address" class="form-control" placeholder="12 Marine Drive" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">City *</label>
+            <input type="text" id="prop-city" class="form-control" placeholder="Mumbai" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Price (₹) *</label>
+            <input type="number" id="prop-price" class="form-control" placeholder="15000000" required min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Size (sq ft)</label>
+            <input type="number" id="prop-size" class="form-control" placeholder="1800" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bedrooms</label>
+            <input type="number" id="prop-bedrooms" class="form-control" placeholder="3" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bathrooms</label>
+            <input type="number" id="prop-bathrooms" class="form-control" placeholder="2" min="0">
+          </div>
+          <div class="form-group col-span-2">
+            <label class="form-label">Amenities (comma separated)</label>
+            <input type="text" id="prop-amenities" class="form-control" placeholder="Pool, Gym, Parking, Security…">
+          </div>
+          <div class="form-group col-span-2">
+            <label class="form-label">Image URLs (one per line)</label>
+            <textarea id="prop-images" class="form-control" rows="3" placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg"></textarea>
+          </div>
+          <div class="form-group col-span-2">
+            <label class="form-label">Description</label>
+            <textarea id="prop-desc" class="form-control" placeholder="Describe the property…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="Modal.close('prop-modal')">Cancel</button>
+        <button type="submit" id="save-prop-btn" class="btn btn-primary">
+          <i class="fa-solid fa-floppy-disk"></i> Save Property
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Chatbot -->
+<button id="chatbot-toggle" title="AI Assistant">🤖</button>
+<div class="chatbot-panel" id="chatbot-panel">
+  <div class="chatbot-header">
+    <div><h3>🤖 AI Assistant</h3><span>Property Recommendations</span></div>
+    <button class="chatbot-close" id="chatbot-close"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="chatbot-msgs" id="chat-msgs"></div>
+  <div class="chatbot-input">
+    <input type="text" id="chat-input" placeholder="Ask about properties…">
+    <button id="chat-send"><i class="fa-solid fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="app.js"></script>
+</body>
+</html>

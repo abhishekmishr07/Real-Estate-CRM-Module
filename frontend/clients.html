@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clients – EstateCRM</title>
+  <meta name="description" content="Manage buyer and seller client profiles with full interaction history">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div>
+        <h1 class="page-title">Client Management</h1>
+        <div class="breadcrumb">Manage buyer &amp; seller profiles and interactions</div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="window.location.reload()"><i class="fa-solid fa-rotate-right"></i></button>
+      </div>
+    </header>
+
+    <main class="page-body">
+      <div class="table-wrapper">
+        <div class="table-toolbar">
+          <div class="table-search">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" id="search-clients" placeholder="Search clients…">
+          </div>
+          <div class="table-filters">
+            <select class="filter-select" id="filter-client-type">
+              <option value="">All Types</option>
+              <option value="buyer">Buyer</option>
+              <option value="seller">Seller</option>
+              <option value="both">Both</option>
+            </select>
+          </div>
+          <div class="table-actions">
+            <button class="btn btn-primary" id="btn-add-client">
+              <i class="fa-solid fa-user-plus"></i> Add Client
+            </button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th>Client</th><th>Phone</th><th>Type</th><th>Budget</th><th>Status</th><th>Agent</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="clients-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination" id="clients-pagination"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Client Modal -->
+<div class="modal-overlay" id="client-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="client-modal-title">Add Client</h2>
+      <button class="modal-close" onclick="Modal.close('client-modal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="client-form">
+      <input type="hidden" id="client-id">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input type="text" id="client-name" class="form-control" required placeholder="Kiran Mehta">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone *</label>
+            <input type="tel" id="client-phone" class="form-control" required placeholder="9876543210">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" id="client-email" class="form-control" placeholder="kiran@email.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Client Type</label>
+            <select id="client-type" class="form-control">
+              <option value="buyer">Buyer</option>
+              <option value="seller">Seller</option>
+              <option value="both">Both</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Budget (₹)</label>
+            <input type="number" id="client-budget" class="form-control" placeholder="8000000" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select id="client-status" class="form-control">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+          <div class="form-group col-span-2">
+            <label class="form-label">Notes</label>
+            <textarea id="client-notes" class="form-control" placeholder="Client background, preferences, special requirements…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="Modal.close('client-modal')">Cancel</button>
+        <button type="submit" id="save-client-btn" class="btn btn-primary">
+          <i class="fa-solid fa-floppy-disk"></i> Save Client
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Chatbot -->
+<button id="chatbot-toggle" title="AI Assistant">🤖</button>
+<div class="chatbot-panel" id="chatbot-panel">
+  <div class="chatbot-header">
+    <div><h3>🤖 AI Assistant</h3><span>Client Expert</span></div>
+    <button class="chatbot-close" id="chatbot-close"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="chatbot-msgs" id="chat-msgs"></div>
+  <div class="chatbot-input">
+    <input type="text" id="chat-input" placeholder="Ask about clients…">
+    <button id="chat-send"><i class="fa-solid fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="app.js"></script>
+</body>
+</html>

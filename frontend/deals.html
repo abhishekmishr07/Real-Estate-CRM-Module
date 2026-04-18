@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deals – EstateCRM</title>
+  <meta name="description" content="Visual Kanban deal pipeline with drag-and-drop stage management">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div>
+        <h1 class="page-title">Deal Pipeline</h1>
+        <div class="breadcrumb">Drag cards between columns to update deal stages</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" id="btn-add-deal">
+          <i class="fa-solid fa-plus"></i> New Deal
+        </button>
+        <button class="icon-btn" onclick="fetchDeals()"><i class="fa-solid fa-rotate-right"></i></button>
+      </div>
+    </header>
+
+    <main class="page-body">
+
+      <!-- Pipeline Summary -->
+      <div class="stats-grid" style="grid-template-columns:repeat(6,1fr);margin-bottom:24px">
+        <div class="stat-card" data-color="amber" style="padding:14px">
+          <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:4px">Negotiation</div>
+          <div class="stat-value" id="count-negotiation" style="font-size:1.5rem">—</div>
+        </div>
+        <div class="stat-card" data-color="cyan" style="padding:14px">
+          <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:4px">Agreement</div>
+          <div class="stat-value" id="count-agreement" style="font-size:1.5rem">—</div>
+        </div>
+        <div class="stat-card" data-color="violet" style="padding:14px">
+          <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:4px">Inspection</div>
+          <div class="stat-value" id="count-inspection" style="font-size:1.5rem">—</div>
+        </div>
+        <div class="stat-card" data-color="indigo" style="padding:14px">
+          <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:4px">Financing</div>
+          <div class="stat-value" id="count-financing" style="font-size:1.5rem">—</div>
+        </div>
+        <div class="stat-card" data-color="green" style="padding:14px">
+          <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:4px">Closed</div>
+          <div class="stat-value" id="count-closed" style="font-size:1.5rem">—</div>
+        </div>
+        <div class="stat-card" data-color="red" style="padding:14px">
+          <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:4px">Lost</div>
+          <div class="stat-value" id="count-lost" style="font-size:1.5rem">—</div>
+        </div>
+      </div>
+
+      <!-- Kanban Board -->
+      <div class="kanban-wrapper">
+
+        <!-- Negotiation -->
+        <div class="kanban-col" id="col-negotiation">
+          <div class="kanban-col-header">
+            <div class="col-title"><span class="col-dot" style="background:#f59e0b"></span>Negotiation</div>
+            <span class="col-count">0</span>
+          </div>
+          <div class="kanban-cards" data-stage="Negotiation"></div>
+        </div>
+
+        <!-- Agreement -->
+        <div class="kanban-col" id="col-agreement">
+          <div class="kanban-col-header">
+            <div class="col-title"><span class="col-dot" style="background:#06b6d4"></span>Agreement</div>
+            <span class="col-count">0</span>
+          </div>
+          <div class="kanban-cards" data-stage="Agreement"></div>
+        </div>
+
+        <!-- Inspection -->
+        <div class="kanban-col" id="col-inspection">
+          <div class="kanban-col-header">
+            <div class="col-title"><span class="col-dot" style="background:#8b5cf6"></span>Inspection</div>
+            <span class="col-count">0</span>
+          </div>
+          <div class="kanban-cards" data-stage="Inspection"></div>
+        </div>
+
+        <!-- Financing -->
+        <div class="kanban-col" id="col-financing">
+          <div class="kanban-col-header">
+            <div class="col-title"><span class="col-dot" style="background:#6366f1"></span>Financing</div>
+            <span class="col-count">0</span>
+          </div>
+          <div class="kanban-cards" data-stage="Financing"></div>
+        </div>
+
+        <!-- Closed -->
+        <div class="kanban-col" id="col-closed">
+          <div class="kanban-col-header">
+            <div class="col-title"><span class="col-dot" style="background:#10b981"></span>Closed ✓</div>
+            <span class="col-count">0</span>
+          </div>
+          <div class="kanban-cards" data-stage="Closed"></div>
+        </div>
+
+        <!-- Lost -->
+        <div class="kanban-col" id="col-lost">
+          <div class="kanban-col-header">
+            <div class="col-title"><span class="col-dot" style="background:#ef4444"></span>Lost</div>
+            <span class="col-count">0</span>
+          </div>
+          <div class="kanban-cards" data-stage="Lost"></div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Deal Modal -->
+<div class="modal-overlay" id="deal-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="deal-modal-title">New Deal</h2>
+      <button class="modal-close" onclick="Modal.close('deal-modal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="deal-form">
+      <input type="hidden" id="deal-id">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group col-span-2">
+            <label class="form-label">Deal Title *</label>
+            <input type="text" id="deal-title" class="form-control" placeholder="Central Park Apartment – Kiran Mehta" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Client *</label>
+            <select id="deal-client" class="form-control" required>
+              <option value="">Loading clients…</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Property</label>
+            <select id="deal-property" class="form-control">
+              <option value="">Select Property (optional)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Deal Value (₹) *</label>
+            <input type="number" id="deal-value" class="form-control" placeholder="12500000" required min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Commission Rate (%)</label>
+            <input type="number" id="deal-commission" class="form-control" value="2.5" step="0.1" min="0" max="10">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Stage</label>
+            <select id="deal-stage" class="form-control">
+              <option>Negotiation</option><option>Agreement</option><option>Inspection</option>
+              <option>Financing</option><option>Closed</option><option>Lost</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Expected Close Date</label>
+            <input type="date" id="deal-closedate" class="form-control">
+          </div>
+          <div class="form-group col-span-2">
+            <label class="form-label">Notes</label>
+            <textarea id="deal-notes" class="form-control" placeholder="Notes about the deal, negotiations, conditions…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="Modal.close('deal-modal')">Cancel</button>
+        <button type="submit" id="save-deal-btn" class="btn btn-primary">
+          <i class="fa-solid fa-handshake"></i> Save Deal
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Chatbot -->
+<button id="chatbot-toggle" title="AI Assistant">🤖</button>
+<div class="chatbot-panel" id="chatbot-panel">
+  <div class="chatbot-header">
+    <div><h3>🤖 AI Assistant</h3><span>Deal Pipeline Expert</span></div>
+    <button class="chatbot-close" id="chatbot-close"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="chatbot-msgs" id="chat-msgs"></div>
+  <div class="chatbot-input">
+    <input type="text" id="chat-input" placeholder="Ask about deals…">
+    <button id="chat-send"><i class="fa-solid fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="app.js"></script>
+</body>
+</html>

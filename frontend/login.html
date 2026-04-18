@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In – EstateCRM</title>
+  <meta name="description" content="Real Estate CRM – Advanced lead and property management platform">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-bg-grad"></div>
+
+    <div class="login-container">
+      <div class="login-logo">
+        <div class="logo-icon">🏡</div>
+        <h1>Estate<span style="color:var(--accent)">CRM</span></h1>
+        <p>Real Estate Management Platform</p>
+      </div>
+
+      <form class="login-form" id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email Address</label>
+          <input type="email" id="login-email" class="form-control" placeholder="admin@crm.com" required autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+            <button type="button" id="toggle-pass" class="password-toggle">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="login-btn" class="btn btn-primary login-btn">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </button>
+      </form>
+
+      <div class="demo-creds">
+        <h4><i class="fa-solid fa-key" style="color:var(--amber);margin-right:6px"></i>Demo Credentials (click to fill)</h4>
+        <div class="demo-cred-item" data-email="admin@crm.com" data-pass="admin123">
+          <span class="demo-cred-role"><span class="badge badge-admin">Admin</span> admin@crm.com</span>
+          <span class="demo-cred-pass">admin123</span>
+        </div>
+        <div class="demo-cred-item" data-email="manager@crm.com" data-pass="manager123">
+          <span class="demo-cred-role"><span class="badge badge-manager">Manager</span> manager@crm.com</span>
+          <span class="demo-cred-pass">manager123</span>
+        </div>
+        <div class="demo-cred-item" data-email="agent1@crm.com" data-pass="agent123">
+          <span class="demo-cred-role"><span class="badge badge-agent">Agent</span> agent1@crm.com</span>
+          <span class="demo-cred-pass">agent123</span>
+        </div>
+      </div>
+
+      <p class="login-hint" style="font-size:0.72rem;margin-top:12px;color:var(--text-muted)">
+        <i class="fa-solid fa-circle-info"></i>
+        Run <code style="background:var(--bg-card);padding:1px 6px;border-radius:4px">npm run seed</code> to generate demo data
+      </p>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="app.js"></script>
+</body>
+</html>

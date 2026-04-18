@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard – EstateCRM</title>
+  <meta name="description" content="Real Estate CRM Dashboard – analytics, leads, deals overview">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <!-- Main -->
+  <div class="main-content">
+    <header class="top-header">
+      <div>
+        <button class="icon-btn" id="hamburger-btn" style="display:none"><i class="fa-solid fa-bars"></i></button>
+        <h1 class="page-title">Dashboard</h1>
+        <div class="breadcrumb">Welcome back! Here's what's happening today.</div>
+      </div>
+      <div class="header-actions">
+        <div class="header-search">
+          <i class="fa-solid fa-search"></i>
+          <input type="text" placeholder="Quick search…" id="global-search">
+        </div>
+        <button class="icon-btn" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span class="notif-dot"></span>
+        </button>
+        <button class="icon-btn" onclick="window.location.reload()" title="Refresh">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="page-body">
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card" data-color="indigo">
+          <div class="stat-icon indigo"><i class="fa-solid fa-user-plus"></i></div>
+          <div class="stat-value" id="stat-leads">—</div>
+          <div class="stat-label">Total Leads</div>
+          <div class="stat-trend up"><i class="fa-solid fa-arrow-trend-up"></i> Active pipeline</div>
+        </div>
+        <div class="stat-card" data-color="cyan">
+          <div class="stat-icon cyan"><i class="fa-solid fa-building"></i></div>
+          <div class="stat-value" id="stat-properties">—</div>
+          <div class="stat-label">Properties Listed</div>
+          <div class="stat-trend up"><i class="fa-solid fa-arrow-trend-up"></i> Available inventory</div>
+        </div>
+        <div class="stat-card" data-color="violet">
+          <div class="stat-icon violet"><i class="fa-solid fa-users"></i></div>
+          <div class="stat-value" id="stat-clients">—</div>
+          <div class="stat-label">Active Clients</div>
+          <div class="stat-trend up"><i class="fa-solid fa-arrow-trend-up"></i> Buyer & seller base</div>
+        </div>
+        <div class="stat-card" data-color="green">
+          <div class="stat-icon green"><i class="fa-solid fa-handshake"></i></div>
+          <div class="stat-value" id="stat-closed">—</div>
+          <div class="stat-label">Deals Closed</div>
+          <div class="stat-trend up"><i class="fa-solid fa-arrow-trend-up"></i> Successful conversions</div>
+        </div>
+        <div class="stat-card" data-color="amber">
+          <div class="stat-icon amber"><i class="fa-solid fa-sack-dollar"></i></div>
+          <div class="stat-value" id="stat-revenue" style="font-size:1.3rem">—</div>
+          <div class="stat-label">Total Revenue</div>
+          <div class="stat-trend up"><i class="fa-solid fa-arrow-trend-up"></i> From closed deals</div>
+        </div>
+        <div class="stat-card" data-color="green">
+          <div class="stat-icon green"><i class="fa-solid fa-percent"></i></div>
+          <div class="stat-value" id="stat-commission" style="font-size:1.3rem">—</div>
+          <div class="stat-label">Commission Earned</div>
+          <div class="stat-trend up"><i class="fa-solid fa-arrow-trend-up"></i> Agent commissions</div>
+        </div>
+        <div class="stat-card" data-color="indigo">
+          <div class="stat-icon indigo"><i class="fa-solid fa-briefcase"></i></div>
+          <div class="stat-value" id="stat-deals">—</div>
+          <div class="stat-label">Total Deals</div>
+          <div class="stat-trend up"><i class="fa-solid fa-arrow-trend-up"></i> All pipeline stages</div>
+        </div>
+        <div class="stat-card" data-color="violet">
+          <div class="stat-icon violet"><i class="fa-solid fa-user-tie"></i></div>
+          <div class="stat-value" id="stat-agents">—</div>
+          <div class="stat-label">Active Agents</div>
+          <div class="stat-trend up"><i class="fa-solid fa-arrow-trend-up"></i> Field team</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fa-solid fa-chart-column" style="color:var(--accent);margin-right:8px"></i>Monthly Revenue</span>
+            <span style="font-size:0.78rem;color:var(--text-muted)">Last 6 months</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-container"><canvas id="revenue-chart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fa-solid fa-chart-pie" style="color:var(--violet);margin-right:8px"></i>Lead Status</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-container"><canvas id="lead-chart"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent + Activity -->
+      <div class="grid-2" style="margin-bottom:28px">
+        <!-- Recent Leads -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fa-solid fa-user-plus" style="color:var(--accent);margin-right:8px"></i>Recent Leads</span>
+            <a href="leads.html" class="btn btn-sm btn-secondary">View All</a>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th><th>Phone</th><th>Status</th><th>Budget</th><th>Score</th><th>Agent</th>
+              </tr>
+            </thead>
+            <tbody id="recent-leads">
+              <tr><td colspan="6"><div style="text-align:center;padding:20px;color:var(--text-muted)"><i class="fa-solid fa-spinner fa-spin"></i></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Activity Timeline -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fa-solid fa-timeline" style="color:var(--cyan);margin-right:8px"></i>Recent Activity</span>
+            <a href="activities.html" class="btn btn-sm btn-secondary">View All</a>
+          </div>
+          <div class="card-body" id="recent-activities">
+            <div style="text-align:center;padding:20px;color:var(--text-muted)"><i class="fa-solid fa-spinner fa-spin"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agent Performance (Admin/Manager only) -->
+      <div class="table-wrapper" id="agent-perf-section">
+        <div class="table-toolbar">
+          <div>
+            <div class="card-title"><i class="fa-solid fa-medal" style="color:var(--amber);margin-right:8px"></i>Agent Performance</div>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Agent</th><th>Leads</th><th>Closed Deals</th><th>Revenue</th><th>Commission</th><th>Conversion Rate</th></tr>
+          </thead>
+          <tbody id="agent-perf-table">
+            <tr><td colspan="7"><div style="text-align:center;padding:20px;color:var(--text-muted)"><i class="fa-solid fa-spinner fa-spin"></i></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Chatbot -->
+<button id="chatbot-toggle" title="AI Assistant">🤖</button>
+<div class="chatbot-panel" id="chatbot-panel">
+  <div class="chatbot-header">
+    <div><h3>🤖 AI Assistant</h3><span>Real Estate Expert</span></div>
+    <button class="chatbot-close" id="chatbot-close"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="chatbot-msgs" id="chat-msgs"></div>
+  <div class="chatbot-input">
+    <input type="text" id="chat-input" placeholder="Ask anything about CRM…">
+    <button id="chat-send"><i class="fa-solid fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="app.js"></script>
+</body>
+</html>
