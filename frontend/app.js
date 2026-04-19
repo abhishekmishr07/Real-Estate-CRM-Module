@@ -646,37 +646,98 @@ async function submitLeadForm(e) {
   e.preventDefault();
   const id  = document.getElementById('lead-id').value;
   const btn = document.getElementById('save-lead-btn');
-  btn.disabled = true; btn.textContent = 'Saving…';
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving…';
 
   const payload = {
-    name:   document.getElementById('lead-name').value,
-    email:  document.getElementById('lead-email').value,
-    phone:  document.getElementById('lead-phone').value,
-    budget: document.getElementById('lead-budget').value,
+    name:   document.getElementById('lead-name').value?.trim(),
+    email:  document.getElementById('lead-email').value?.trim(),
+    phone:  document.getElementById('lead-phone').value?.trim(),
+    budget: parseInt(document.getElementById('lead-budget').value) || 0,
     status: document.getElementById('lead-status').value,
-    source: document.getElementById('lead-source').value,
-    notes:  document.getElementById('lead-notes').value,
+    source: id ? document.getElementById('lead-source').value : 'api', // New leads from webhook get 'api' source
+    notes:  document.getElementById('lead-notes').value?.trim(),
     preferences: {
       propertyType: document.getElementById('lead-ptype')?.value    || 'any',
-      location:     document.getElementById('lead-location')?.value || '',
+      location:     document.getElementById('lead-location')?.value?.trim() || '',
     },
     assignedAgent: document.getElementById('lead-agent')?.value    || undefined,
     followUpDate:  document.getElementById('lead-followup')?.value || undefined,
   };
 
   try {
+    // Validation
+    if (!payload.name) throw new Error('Lead name is required');
+    if (!payload.phone) throw new Error('Phone number is required');
+    if (payload.email && !isValidEmail(payload.email)) throw new Error('Invalid email format');
+
     if (id) {
+      // UPDATE: Skip webhook for updates, just update backend
       await api(`/leads/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
       Toast.success('Lead updated successfully!');
     } else {
+      // NEW LEAD: Send to both n8n webhook AND backend API
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending to webhook…';
+      
+      await sendToN8nWebhook(payload);
+      Toast.info('Webhook call sent');
+      
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving to database…';
       await api('/leads', { method: 'POST', body: JSON.stringify(payload) });
-      Toast.success('Lead added successfully!');
+      Toast.success('Lead created and synced successfully!');
     }
+    
     Modal.close('lead-modal');
     fetchLeads();
-  } catch (err) {}
+  } catch (err) {
+    Toast.error(err.message || 'Failed to save lead');
+  }
 
-  btn.disabled = false; btn.textContent = 'Save Lead';
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Lead';
+}
+
+/**
+ * Send lead data to n8n webhook
+ * @param {Object} leadData - Lead information
+ */
+async function sendToN8nWebhook(leadData) {
+  const webhookUrl = 'https://agnayi2026.app.n8n.cloud/webhook-test/new-lead';
+  
+  try {
+    const response = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        timestamp: new Date().toISOString(),
+        source: 'crm-app',
+        ...leadData
+      })
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('n8n webhook error:', errorText);
+      throw new Error(`Webhook returned ${response.status}: ${errorText}`);
+    }
+
+    const result = await response.json();
+    console.log('n8n webhook response:', result);
+    return result;
+  } catch (err) {
+    console.error('n8n webhook call failed:', err);
+    // Don't throw - let the backend save happen even if webhook fails
+    Toast.warning('Webhook call failed, but lead will be saved locally');
+  }
+}
+
+/**
+ * Email validation helper
+ */
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 async function deleteLead(id, name) {

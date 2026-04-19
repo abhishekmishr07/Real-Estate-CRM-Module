@@ -46,21 +46,89 @@ exports.getLeads = async (req, res) => {
 };
 
 // ─── POST /api/leads ──────────────────────────────────────────────────────────
+// Creates a new lead and calculates AI score
+// Source can be: manual, website, referral, social, api (from webhook), other
 exports.createLead = async (req, res) => {
   try {
+    const { name, phone, email, budget, source } = req.body;
+
+    // Final validation (in case middleware was bypassed)
+    if (!name || !phone) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name and phone are required fields'
+      });
+    }
+
+    // Check for duplicates (same phone number)
+    const existingLead = await Lead.findOne({ phone: phone.trim() });
+    if (existingLead) {
+      return res.status(409).json({
+        success: false,
+        message: 'A lead with this phone number already exists',
+        existingLeadId: existingLead._id
+      });
+    }
+
+    // Create lead
     const lead = new Lead(req.body);
+    
+    // Calculate AI score before saving
+    lead.calculateScore();
+    
+    // Ensure source defaults to 'api' if not provided (webhook leads)
+    if (!lead.source) {
+      lead.source = source || 'api';
+    }
+    
     await lead.save();
+
+    // Log activity
+    const sourceLabel = {
+      manual: 'manually created',
+      website: 'from website',
+      referral: 'from referral',
+      social: 'from social media',
+      api: 'from webhook/API',
+      other: 'created'
+    };
 
     await Activity.create({
       type:        'note',
-      description: `Lead "${lead.name}" was created`,
+      description: `Lead "${lead.name}" was ${sourceLabel[lead.source] || 'created'} (Score: ${lead.score})`,
       lead:        lead._id,
       createdBy:   req.user._id
     });
 
-    res.status(201).json({ success: true, data: lead });
+    res.status(201).json({
+      success: true,
+      message: 'Lead created successfully',
+      data: lead
+    });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    // Handle MongoDB validation errors
+    if (err.name === 'ValidationError') {
+      const errors = Object.values(err.errors).map(e => e.message);
+      return res.status(400).json({
+        success: false,
+        message: 'Validation failed',
+        errors
+      });
+    }
+
+    // Handle duplicate key errors
+    if (err.code === 11000) {
+      const field = Object.keys(err.keyPattern)[0];
+      return res.status(409).json({
+        success: false,
+        message: `A lead with this ${field} already exists`
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: err.message || 'Failed to create lead'
+    });
   }
 };
 
@@ -79,14 +147,39 @@ exports.getLead = async (req, res) => {
 };
 
 // ─── PUT /api/leads/:id ───────────────────────────────────────────────────────
+// Updates an existing lead
 exports.updateLead = async (req, res) => {
   try {
     const oldLead = await Lead.findById(req.params.id);
-    if (!oldLead) return res.status(404).json({ success: false, message: 'Lead not found' });
+    if (!oldLead) {
+      return res.status(404).json({
+        success: false,
+        message: 'Lead not found'
+      });
+    }
+
+    // Check for duplicate phone (if phone is being updated)
+    if (req.body.phone && req.body.phone !== oldLead.phone) {
+      const existing = await Lead.findOne({
+        phone: req.body.phone.trim(),
+        _id: { $ne: req.params.id }
+      });
+      if (existing) {
+        return res.status(409).json({
+          success: false,
+          message: 'Another lead with this phone number already exists'
+        });
+      }
+    }
 
     const lead = await Lead.findByIdAndUpdate(req.params.id, req.body, {
-      new: true, runValidators: true
+      new: true,
+      runValidators: true
     }).populate('assignedAgent', 'name email');
+
+    // Recalculate score on update
+    lead.calculateScore();
+    await lead.save();
 
     // Log status change activity
     if (req.body.status && oldLead.status !== req.body.status) {
@@ -98,9 +191,26 @@ exports.updateLead = async (req, res) => {
       });
     }
 
-    res.json({ success: true, data: lead });
+    res.json({
+      success: true,
+      message: 'Lead updated successfully',
+      data: lead
+    });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    // Handle MongoDB validation errors
+    if (err.name === 'ValidationError') {
+      const errors = Object.values(err.errors).map(e => e.message);
+      return res.status(400).json({
+        success: false,
+        message: 'Validation failed',
+        errors
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: err.message || 'Failed to update lead'
+    });
   }
 };
 
